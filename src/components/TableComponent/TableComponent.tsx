@@ -4,8 +4,7 @@ import styles from "./TableComponent.module.css";
 import themes from "../../themes/themes.module.css";
 
 import PaginationComponent from "../PaginationComponent";
-import SearchComponent from "../SearchComponent";
-import FilterComponent from "../FilterComponent";
+import { TableTopControls } from "./TableTopControls";
 
 import renderHeaders from "../../utils/renderHeaders";
 import renderBody from "../../utils/renderBody";
@@ -13,6 +12,9 @@ import calculateTotalPages from "../../utils/calculateTotalPages";
 import getCurrentPageContent from "../../utils/getCurrentPageContent";
 import sortData from "../../utils/sortData";
 import getValidHeaders from "../../utils/getValidHeaders";
+import applyFilters from "../../utils/applyFilters";
+import applySearch from "../../utils/applySearch";
+import pruneActiveFilters from "../../utils/pruneActiveFilters";
 import { ALL_SEARCH_KEY } from "../../utils/consts";
 import exportToCsv from "../../utils/exportToCsv";
 
@@ -132,69 +134,10 @@ const TableComponent = ({
   };
 
   const processedData = useMemo(() => {
-    let filterProcessedData = data;
-
-    if (Object.keys(activeFilters).length > 0 && validFilterableHeaders.length > 0) {
-      filterProcessedData = data.filter((row) =>
-        validFilterableHeaders.every(({ id, type }) => {
-          const filterValue = activeFilters[id];
-
-          if (filterValue === undefined) {
-            return true;
-          }
-
-          const rowValue = row[id];
-          const normalizedRowValue =
-            typeof rowValue === "string" || typeof rowValue === "number"
-              ? String(rowValue).toLowerCase()
-              : "";
-
-          if (type === "checkbox") {
-            if (!Array.isArray(filterValue) || filterValue.length === 0) {
-              return true;
-            }
-
-            return filterValue.some((value) => normalizedRowValue === value.toLowerCase());
-          }
-
-          if (type === "radio") {
-            if (typeof filterValue !== "string") {
-              return true;
-            }
-
-            return normalizedRowValue === filterValue.toLowerCase();
-          }
-
-          if (typeof filterValue !== "string") {
-            return true;
-          }
-
-          return normalizedRowValue.includes(filterValue.toLowerCase());
-        })
-      );
-    }
-
-    let searchProcessedData = filterProcessedData;
-    const normalizedTerm = searchTerm.trim().toLowerCase();
-
-    if (!isExternalSearch && normalizedTerm.length > 0 && validSearchableHeaders.length > 0) {
-      const targetSearchKeys =
-        searchKey === ALL_SEARCH_KEY || !validSearchableHeaders.includes(searchKey)
-          ? validSearchableHeaders
-          : [searchKey];
-
-      searchProcessedData = filterProcessedData.filter((row) =>
-        targetSearchKeys.some((headerKey) => {
-          const value = row[headerKey];
-
-          if (typeof value === "string" || typeof value === "number") {
-            return String(value).toLowerCase().includes(normalizedTerm);
-          }
-
-          return false;
-        })
-      );
-    }
+    const filterProcessedData = applyFilters(data, activeFilters, validFilterableHeaders);
+    const searchProcessedData = isExternalSearch
+      ? filterProcessedData
+      : applySearch(filterProcessedData, searchTerm, searchKey, validSearchableHeaders);
 
     if (isExternalSorting || !sortConfig) {
       return searchProcessedData;
@@ -241,25 +184,9 @@ const TableComponent = ({
   }, [searchKey, validSearchableHeaders]);
 
   useEffect(() => {
-    setActiveFilters((currentFilters) => {
-      const validFilterIds = new Set(validFilterableHeaders.map(({ id }) => id));
-      let hasChanges = false;
-
-      const nextFilters = Object.entries(currentFilters).reduce<ActiveTableFilters>(
-        (acc, [key, value]) => {
-          if (validFilterIds.has(key)) {
-            acc[key] = value;
-          } else {
-            hasChanges = true;
-          }
-
-          return acc;
-        },
-        {}
-      );
-
-      return hasChanges ? nextFilters : currentFilters;
-    });
+    setActiveFilters((currentFilters) =>
+      pruneActiveFilters(currentFilters, validFilterableHeaders)
+    );
   }, [validFilterableHeaders]);
 
   useEffect(() => {
@@ -301,44 +228,34 @@ const TableComponent = ({
         </div>
       )}
       {shouldRenderTopControls && (
-        <div className={styles.topControlsContainer}>
-          {(showSearchInput || showFilterInput) && (
-            <div className={styles.searchAndFilterWrapper}>
-              {showSearchInput && (
-                <SearchComponent
-                  headers={headers}
-                  validSearchableHeaders={validSearchableHeaders}
-                  searchTerm={searchTerm}
-                  searchKey={searchKey}
-                  onSearchChange={handleSearchChange}
-                  searchAllFieldsLabel={searchAllFieldsLabel}
-                />
-              )}
-
-              {showFilterInput && (
-                <FilterComponent
-                  headers={headers}
-                  data={data}
-                  filterableHeaders={validFilterableHeaders}
-                  location={filterLocation}
-                  appliedFilters={activeFilters}
-                  onApply={handleFilterApply}
-                  applyFilterLabel={applyFilterLabel}
-                  cancelFilterLabel={cancelFilterLabel}
-                  title={filterTitle}
-                />
-              )}
-            </div>
-          )}
-
-          {showExportButton && (
-            <button type="button" className={styles.exportButton} onClick={handleExport}>
-              {exportButtonLabel}
-            </button>
-          )}
-        </div>
+        <TableTopControls
+          headers={headers}
+          data={data}
+          showSearchInput={showSearchInput}
+          showFilterInput={showFilterInput}
+          showExportButton={showExportButton}
+          validSearchableHeaders={validSearchableHeaders}
+          searchTerm={searchTerm}
+          searchKey={searchKey}
+          onSearchChange={handleSearchChange}
+          searchAllFieldsLabel={searchAllFieldsLabel}
+          validFilterableHeaders={validFilterableHeaders}
+          filterLocation={filterLocation}
+          activeFilters={activeFilters}
+          onFilterApply={handleFilterApply}
+          applyFilterLabel={applyFilterLabel}
+          cancelFilterLabel={cancelFilterLabel}
+          filterTitle={filterTitle}
+          exportButtonLabel={exportButtonLabel}
+          onExport={handleExport}
+        />
       )}
-      <div className={`table-wrapper ${styles.tableWrapper}`}>
+      <div
+        className={`table-wrapper ${styles.tableWrapper}`}
+        role="region"
+        tabIndex={0}
+        aria-label={title || "Table"}
+      >
         <table className={`table-element ${styles.tableElement}`}>
           <thead className={`table-header ${styles.tableHead}`}>
             {renderHeaders(

@@ -1,30 +1,26 @@
 import styles from "./PaginationComponent.module.css";
 import PrettyIcons from "js-pretty-icons"
 
+import getVisiblePageWindow from "../../utils/getVisiblePageWindow";
+
+const WIDE_WINDOW_SIZE = 5;
+const NARROW_WINDOW_SIZE = 3;
+
 const PaginationComponent = ({
   totalPages,
   currentPage,
   onPageChange,
   paginationLocation = "center",
 }: PaginationComponentProps) => {
-  const pageNumbers = [];
+  const wide = getVisiblePageWindow(currentPage, totalPages, WIDE_WINDOW_SIZE);
+  const narrow = getVisiblePageWindow(currentPage, totalPages, NARROW_WINDOW_SIZE);
 
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  const visiblePages = Array.from(
+    { length: Math.max(0, wide.end - wide.start + 1) },
+    (_, index) => wide.start + index
+  );
 
-  let startPage = Math.max(1, currentPage - 2);
-  let endPage = Math.min(totalPages, currentPage + 2);
-
-  if (endPage - startPage < 4) {
-    if (currentPage - 2 < 1) {
-      endPage = Math.min(totalPages, 5);
-    } else if (currentPage + 2 > totalPages) {
-      startPage = Math.max(1, totalPages - 4);
-    }
-  }
-
-  const visiblePages = pageNumbers.slice(startPage - 1, endPage);
+  const isNarrowHidden = (page: number) => page < narrow.start || page > narrow.end;
 
   return (
     <div
@@ -60,6 +56,7 @@ const PaginationComponent = ({
             key={page}
             aria-label={`Page ${page}`}
             aria-current={page === currentPage ? "page" : undefined}
+            data-narrow-hidden={isNarrowHidden(page) ? "true" : undefined}
             onClick={() => onPageChange(page)}
             className={`pagination-button-current-page ${styles.paginationButtonPages
               } ${page === currentPage && styles.paginationButtonCurrentPage}`}

@@ -28,6 +28,24 @@ npm run test:coverage
 
 The coverage command prints percentage metrics in the terminal (Statements, Branches, Functions, and Lines) and also writes HTML and LCOV reports into the `coverage/` folder.
 
+Run visual tests (install the Playwright browser once, then run the suite):
+
+```bash
+npx playwright install chromium
+npm ci --prefix page
+npm run test:visual
+```
+
+The visual command builds the library (`npm run rollup`) and the docs app, serves the docs app with `vite preview`, and checks the responsive docs page in Chromium at 360, 768 and 1280px. A full-page screenshot per viewport is saved to `visual-results/`.
+
+## Responsive behavior
+
+- A table wider than its container scrolls horizontally inside `.table-wrapper`. The wrapper is a focusable region (`role="region"`, labelled by `title` or `"Table"`), so keyboard users can scroll it with the arrow keys.
+- Layout adapts through CSS container queries, not viewport media queries, so it follows the space the table actually gets (for example, a narrow micro-frontend panel on a wide screen):
+  - `rat-table` (the table container): when the table's content width (inside its 24px padding) is 640px or less, which is an outer width of about 688px, the search, filter and export controls stack, the search input and export button take the full width, and the inset shrinks to 16px.
+  - `rat-pagination` (the pagination wrapper): when the pagination wrapper is 640px wide or less (about the table's content width; 16px wider once the table is in narrow mode), 3 page buttons are shown instead of 5 and the buttons shrink to 32px. First, previous, next and last stay visible.
+- The table needs a definite width from its parent: a block element or a stretched flex item. Inside an inline-block, float, absolutely positioned or shrink-to-fit flex-row parent, the container collapses because container queries ignore content width.
+
 ## Documentation Website
 
 This repository includes a documentation site in `page/` (Vite + React).

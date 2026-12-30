@@ -6,6 +6,7 @@ import DocsPage from "./pages/Docs";
 import FilterDocsPage from "./pages/FilterDocs";
 import HomePage from "./pages/Home";
 import PaginationDocsPage from "./pages/PaginationDocs";
+import ResponsiveDocsPage from "./pages/ResponsiveDocs";
 import SearchDocsPage from "./pages/SearchDocs";
 
 const App = () => {
@@ -28,6 +29,7 @@ const App = () => {
         <Route path="/docs/pagination" element={<PaginationDocsPage />} />
         <Route path="/docs/search" element={<SearchDocsPage />} />
         <Route path="/docs/filter" element={<FilterDocsPage />} />
+        <Route path="/docs/responsive" element={<ResponsiveDocsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
