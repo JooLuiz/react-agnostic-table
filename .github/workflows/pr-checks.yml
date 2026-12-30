@@ -34,6 +34,8 @@ jobs:
   visual:
     name: Visual Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
