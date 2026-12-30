@@ -43,7 +43,7 @@ The visual command builds the library (`npm run rollup`) and the docs app, serve
 - A table wider than its container scrolls horizontally inside `.table-wrapper`. The wrapper is a focusable region (`role="region"`, labelled by `title` or `"Table"`), so keyboard users can scroll it with the arrow keys.
 - Layout adapts through CSS container queries, not viewport media queries, so it follows the space the table actually gets (for example, a narrow micro-frontend panel on a wide screen):
   - `rat-table` (the table container): when the table's content width (inside its 24px padding) is 640px or less, which is an outer width of about 688px, the search, filter and export controls stack, the search input and export button take the full width, and the inset shrinks to 16px.
-  - `rat-pagination` (the pagination wrapper): when the pagination wrapper is 640px wide or less (it fills the table's content width), 3 page buttons are shown instead of 5 and the buttons shrink to 32px. First, previous, next and last stay visible.
+  - `rat-pagination` (the pagination wrapper): when the pagination wrapper is 640px wide or less (about the table's content width; 16px wider once the table is in narrow mode), 3 page buttons are shown instead of 5 and the buttons shrink to 32px. First, previous, next and last stay visible.
 - The table needs a definite width from its parent: a block element or a stretched flex item. Inside an inline-block, float, absolutely positioned or shrink-to-fit flex-row parent, the container collapses because container queries ignore content width.
 
 ## Documentation Website
