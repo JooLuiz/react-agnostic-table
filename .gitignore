@@ -1,5 +1,8 @@
 node_modules
 dist
 coverage
+visual-results/
+playwright-report/
+test-results/
 # Local Cursor settings/rules are intentionally not versioned.
 .cursor/

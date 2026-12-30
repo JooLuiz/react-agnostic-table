@@ -10,6 +10,8 @@
   padding: 24px;
   border-radius: 8px;
   box-sizing: border-box;
+  container-type: inline-size;
+  container-name: rat-table;
 }
 
 .tableTitle {
@@ -59,8 +61,14 @@
 .tableWrapper {
   margin-top: 24px;
   border-radius: 8px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
   border: 1px solid var(--table-border);
+}
+
+.tableWrapper:focus-visible {
+  outline: 2px solid var(--table-header-bg);
+  outline-offset: 1px;
 }
 
 .tableElement {
@@ -84,6 +92,8 @@
   height: 45px;
   text-align: left;
   padding-left: 16px;
+  padding-right: 16px;
+  white-space: nowrap;
 }
 
 .sortableHeader {
@@ -153,4 +163,28 @@
   height: 45px;
   text-align: left;
   padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* A container never matches its own query, so the 16px narrow inset is
+   produced by pulling the children outward instead of changing the padding. */
+@container rat-table (max-width: 640px) {
+  .tableContainer > * {
+    margin-inline: -8px;
+  }
+
+  .topControlsContainer {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+  }
+
+  .searchAndFilterWrapper {
+    width: 100%;
+  }
+
+  .exportButton {
+    margin-left: 0;
+    width: 100%;
+  }
 }
