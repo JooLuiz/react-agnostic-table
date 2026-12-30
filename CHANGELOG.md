@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - Wide tables now scroll horizontally inside the table wrapper instead of clipping columns; the wrapper is a focusable, labelled region.
-- Top controls (search, filter, export) stack and pagination shows 3 page buttons when the table container is 640px wide or less (CSS container queries).
+- Top controls (search, filter, export) stack and pagination shows 3 page buttons when the table's content width (inside its padding) is 640px or less (CSS container queries).
 
 ### Added
 

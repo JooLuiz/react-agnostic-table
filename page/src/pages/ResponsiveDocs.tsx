@@ -15,9 +15,10 @@ const ResponsiveDocsPage = () => {
         <h1>Responsive behavior</h1>
         <p>
           Tables wider than their container scroll horizontally inside the table wrapper. When the
-          table container is 640px wide or less (a CSS container query, not a viewport media query),
-          the search, filter and export controls stack and the pagination shows 3 page buttons
-          instead of 5. Resize the window or open this page on a phone to see it.
+          table&apos;s content width (inside its padding) is 640px or less (a CSS container query,
+          not a viewport media query), the search, filter and export controls stack and the
+          pagination shows 3 page buttons instead of 5. Resize the window or open this page on a
+          phone to see it.
         </p>
       </section>
 
