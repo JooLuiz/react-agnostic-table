@@ -82,7 +82,7 @@ const TableComponent = ({
     searchKey, setSearchKey, activeFilters, setActiveFilters, persistsPage,
   } = useTablePersistence({
     persistence, headers, sortableHeaders, initialPage: Math.max(paramCurrentPage, 1),
-    isExternalPagination, isExternalSorting, isExternalSearch,
+    isExternalPagination, isExternalSorting, isExternalSearch, showSearchInput, showFilterInput,
   });
 
   const validSortableHeaders = useMemo(() => {

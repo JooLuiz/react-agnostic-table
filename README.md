@@ -249,6 +249,7 @@ Caveats:
 - Entries are per origin and readable by any script on it. Search terms and filter values are stored in plain text. Never put data rows or sensitive values there; only page, sort, search and filters are stored.
 - Use a unique `storageKey` per table. Tables that share a key share one entry.
 - Features in external mode (`pagination.isExternal`, `sorting.isExternal`, `search.isExternal`) are never persisted.
+- Search and filter state is persisted and restored only when the matching control is shown (`search.show` / `filter.show`).
 - A stored page overrides `pagination.currentPage`. It is clamped to the available pages once rows exist, and it is not reset while `data` is empty (for example, during an async load).
 - A stored sort, search column or filter that refers to a column that is no longer sortable, searchable or filterable is dropped.
 - The state is hydrated once, on mount. Corrupt entries and storage failures (private mode, quota, blocked storage, server-side rendering) are ignored silently.

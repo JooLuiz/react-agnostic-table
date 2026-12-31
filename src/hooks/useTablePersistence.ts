@@ -19,6 +19,8 @@ type UseTablePersistenceOptions = {
   isExternalPagination: boolean;
   isExternalSorting: boolean;
   isExternalSearch: boolean;
+  showSearchInput: boolean;
+  showFilterInput: boolean;
 };
 
 const DEFAULT_SOURCES: TablePersistenceSource[] = ["localStorage"];
@@ -31,16 +33,21 @@ const useTablePersistence = ({
   isExternalPagination,
   isExternalSorting,
   isExternalSearch,
+  showSearchInput,
+  showFilterInput,
 }: UseTablePersistenceOptions) => {
   const features = getPersistedFeatures(persistence, {
     pagination: isExternalPagination,
     sorting: isExternalSorting,
     search: isExternalSearch,
   });
+  // A hidden control leaves no way to clear its state, so its slice is neither read nor written.
+  const persistSearch = features.search && showSearchInput;
+  const persistFilters = features.filters && showFilterInput;
   const sources = persistence?.sources ?? DEFAULT_SOURCES;
   const storageKey = persistence?.storageKey ?? "";
   const anyFeature =
-    features.pagination || features.sorting || features.search || features.filters;
+    features.pagination || features.sorting || persistSearch || persistFilters;
   const shouldSync = !!persistence && persistence.syncOnChange !== false;
   const firstSource: TablePersistenceSource | undefined = sources[0];
 
@@ -64,15 +71,15 @@ const useTablePersistence = ({
   });
 
   const [searchTerm, setSearchTerm] = useState(() =>
-    features.search && hydrated?.search ? hydrated.search.term : ""
+    persistSearch && hydrated?.search ? hydrated.search.term : ""
   );
 
   const [searchKey, setSearchKey] = useState(() =>
-    features.search && hydrated?.search ? hydrated.search.key : ALL_SEARCH_KEY
+    persistSearch && hydrated?.search ? hydrated.search.key : ALL_SEARCH_KEY
   );
 
   const [activeFilters, setActiveFilters] = useState<ActiveTableFilters>(() =>
-    features.filters ? hydrated?.filters ?? {} : {}
+    persistFilters ? hydrated?.filters ?? {} : {}
   );
 
   useEffect(() => {
@@ -90,11 +97,11 @@ const useTablePersistence = ({
       entry.sort = sortConfig;
     }
 
-    if (features.search) {
+    if (persistSearch) {
       entry.search = { term: searchTerm, key: searchKey };
     }
 
-    if (features.filters) {
+    if (persistFilters) {
       entry.filters = activeFilters;
     }
 
@@ -107,11 +114,11 @@ const useTablePersistence = ({
     activeFilters,
     anyFeature,
     currentPage,
-    features.filters,
     features.pagination,
-    features.search,
     features.sorting,
     firstSource,
+    persistFilters,
+    persistSearch,
     searchKey,
     searchTerm,
     shouldSync,

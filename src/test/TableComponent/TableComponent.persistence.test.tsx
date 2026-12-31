@@ -148,6 +148,22 @@ describe("TableComponent persistence restore", () => {
     expect(readEntry().page).toBe(3);
   });
 
+  it("neither restores nor writes search and filters when their controls are hidden", () => {
+    seed({ search: { term: "Ana", key: "name" }, filters: { group: ["A"] } });
+    renderTable({
+      pagination: { pageSize: 10 },
+      search: { show: false, searchableHeaders: ["name", "city"] },
+      filter: { show: false, filterableHeaders: [{ id: "group", type: "checkbox" }] },
+    });
+
+    rows.forEach(({ name }) => {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    });
+    const entry = readEntry();
+    expect(entry).not.toHaveProperty("search");
+    expect(entry).not.toHaveProperty("filters");
+  });
+
   it("fires onSearch and onFilter with the restored values on mount", () => {
     const onSearch = jest.fn();
     const onFilter = jest.fn();
