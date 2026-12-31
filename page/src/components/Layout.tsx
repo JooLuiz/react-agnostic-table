@@ -16,6 +16,7 @@ const navItems = [
   { to: "/docs/search", label: "Search" },
   { to: "/docs/filter", label: "Filter" },
   { to: "/docs/responsive", label: "Responsive" },
+  { to: "/docs/persistence", label: "Persistence" },
 ];
 
 const Layout = ({ children, theme, onToggleTheme }: LayoutProps) => {

@@ -55,6 +55,22 @@ interface TableStylingConfig {
   colorPalette?: TableColorPalette;
 }
 
+type TablePersistenceSource = "localStorage" | "sessionStorage";
+
+interface TablePersistenceFeatures {
+  pagination?: boolean;
+  sorting?: boolean;
+  search?: boolean;
+  filters?: boolean;
+}
+
+interface TablePersistenceConfig {
+  storageKey: string;
+  sources?: TablePersistenceSource[];
+  features?: TablePersistenceFeatures;
+  syncOnChange?: boolean;
+}
+
 interface TableComponentProps {
   headers: Record<string, string>;
   data: TableRowData[];
@@ -65,6 +81,7 @@ interface TableComponentProps {
   filter?: TableFilterConfig;
   export?: TableExportConfig;
   styling?: TableStylingConfig;
+  persistence?: TablePersistenceConfig;
 }
 
 type Locations = "right" | "left" | "center";
