@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Playwright visual test suite (`npm run test:visual`) at 360, 768 and 1280px, run in CI by a new `visual` job.
 - Responsive docs page (`#/docs/responsive`).
+- `persistence` prop on `TableComponent`: opt-in persistence of page, sorting, search and filters in `localStorage` / `sessionStorage` (`storageKey`, `sources`, `features`, `syncOnChange`); external modes are never persisted.
+- Persistence docs page (`#/docs/persistence`).
 
 ## [1.1.1] - 2026-April-03
 

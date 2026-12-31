@@ -140,6 +140,7 @@ export function ExampleTable() {
 | filter     | `TableFilterConfig`                                     | false        | `{}`          | Filter behavior and callbacks.                |
 | export     | `TableExportConfig`                                     | false        | `{}`          | CSV export behavior and callback override.    |
 | styling    | `TableStylingConfig`                                    | false        | `{}`          | Style and theme options.                      |
+| persistence | `TablePersistenceConfig`                               | false        |               | Opt-in persistence of page, sorting, search and filters in browser storage. |
 
 ### `pagination` config (`TablePaginationConfig`)
 
@@ -208,6 +209,50 @@ export function ExampleTable() {
 | fileName    | `string`                         | `"table-export"` | File name used for automatic CSV downloads. `.csv` is appended if it is not provided.               |
 
 When `onExport` is not provided, the component exports a CSV file automatically using the current processed table data (including active filters/search/sorting). The default download file name is `table-export.csv`.
+
+### `persistence` config (`TablePersistenceConfig`)
+
+| Field        | Type                                                                        | Default            | Description                                                                                                  |
+| ------------ | --------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| storageKey   | `string`                                                                    |                    | Required. Unique key per table. The entry is stored as `rat:<storageKey>`.                                   |
+| sources      | `("localStorage" \| "sessionStorage")[]`                                    | `["localStorage"]` | Storages read in order on mount; the first valid entry wins. Writes go to the first source only.             |
+| features     | `{ pagination?: boolean; sorting?: boolean; search?: boolean; filters?: boolean }` | all `true`  | Pieces of state to persist. A feature set to `false` is neither read nor written.                            |
+| syncOnChange | `boolean`                                                                   | `true`             | Writes the entry on every change. With `false`, the stored state is only read on mount.                      |
+
+The state is restored on the first render (no flicker). Without `persistence`, nothing is read or written.
+
+```tsx
+<TableComponent
+  headers={headers}
+  data={rows}
+  sorting={{ sortableHeaders: ["name"] }}
+  persistence={{ storageKey: "orders-table" }}
+/>
+```
+
+```tsx
+<TableComponent
+  headers={headers}
+  data={rows}
+  search={{ show: true, searchableHeaders: ["name"] }}
+  persistence={{
+    storageKey: "orders-table",
+    sources: ["sessionStorage", "localStorage"],
+    features: { search: false },
+  }}
+/>
+```
+
+Caveats:
+
+- Browser storage is synchronous: the entry is written on every change, including each search keystroke.
+- Entries are per origin and readable by any script on it. Search terms and filter values are stored in plain text. Never put data rows or sensitive values there; only page, sort, search and filters are stored.
+- Use a unique `storageKey` per table. Tables that share a key share one entry.
+- Features in external mode (`pagination.isExternal`, `sorting.isExternal`, `search.isExternal`) are never persisted.
+- Search and filter state is persisted and restored only when the matching control is shown (`search.show` / `filter.show`).
+- A stored page overrides `pagination.currentPage`. It is clamped to the available pages once rows exist, and it is not reset while `data` is empty (for example, during an async load).
+- A stored sort, search column or filter that refers to a column that is no longer sortable, searchable or filterable is dropped.
+- The state is hydrated once, on mount. Corrupt entries and storage failures (private mode, quota, blocked storage, server-side rendering) are ignored silently.
 
 ## Exports
 

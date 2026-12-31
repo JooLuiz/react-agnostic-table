@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 import styles from "./TableComponent.module.css";
 import themes from "../../themes/themes.module.css";
@@ -17,6 +17,8 @@ import applySearch from "../../utils/applySearch";
 import pruneActiveFilters from "../../utils/pruneActiveFilters";
 import { ALL_SEARCH_KEY } from "../../utils/consts";
 import exportToCsv from "../../utils/exportToCsv";
+import useTablePersistence from "../../hooks/useTablePersistence";
+import useClampedPage from "../../hooks/useClampedPage";
 
 const TableComponent = ({
   data,
@@ -28,6 +30,7 @@ const TableComponent = ({
   filter = {},
   export: exportConfig = {},
   styling = {},
+  persistence,
 }: TableComponentProps) => {
   const {
     pageSize = 10,
@@ -74,14 +77,13 @@ const TableComponent = ({
     colorPalette = "classic",
   } = styling;
 
-  const [currentPage, setCurrentPage] = useState(
-    Math.max(paramCurrentPage, 1)
-  );
-
-  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searchKey, setSearchKey] = useState(ALL_SEARCH_KEY);
-  const [activeFilters, setActiveFilters] = useState<ActiveTableFilters>({});
+  const {
+    currentPage, setCurrentPage, sortConfig, setSortConfig, searchTerm, setSearchTerm,
+    searchKey, setSearchKey, activeFilters, setActiveFilters, persistsPage,
+  } = useTablePersistence({
+    persistence, headers, sortableHeaders, initialPage: Math.max(paramCurrentPage, 1),
+    isExternalPagination, isExternalSorting, isExternalSearch, showSearchInput, showFilterInput,
+  });
 
   const validSortableHeaders = useMemo(() => {
     return getValidHeaders(headers, sortableHeaders);
@@ -164,6 +166,9 @@ const TableComponent = ({
   ]);
 
   const totalPages = calculateTotalPages(processedData.length, pageSize);
+  const displayedPage = useClampedPage(
+    currentPage, setCurrentPage, totalPages, data.length, persistsPage
+  );
 
   useEffect(() => {
     if (isExternalPagination) {
@@ -173,9 +178,9 @@ const TableComponent = ({
 
   useEffect(() => {
     if (onPaginationChange) {
-      onPaginationChange(currentPage);
+      onPaginationChange(displayedPage);
     }
-  }, [currentPage, onPaginationChange]);
+  }, [displayedPage, onPaginationChange]);
 
   useEffect(() => {
     if (searchKey !== ALL_SEARCH_KEY && !validSearchableHeaders.includes(searchKey)) {
@@ -202,8 +207,8 @@ const TableComponent = ({
   }, [activeFilters, onFilterCallback]);
 
   const paginatedData = useMemo(() => {
-    return getCurrentPageContent(processedData, pageSize, currentPage);
-  }, [processedData, pageSize, currentPage]);
+    return getCurrentPageContent(processedData, pageSize, displayedPage);
+  }, [processedData, pageSize, displayedPage]);
 
   const handleExport = () => {
     if (onExportCallback) {
@@ -274,7 +279,7 @@ const TableComponent = ({
       {
         !isExternalPagination && (
           <PaginationComponent
-            currentPage={currentPage ?? 0}
+            currentPage={displayedPage ?? 0}
             totalPages={totalPages}
             paginationLocation={paginationLocation}
             onPageChange={setCurrentPage}
