@@ -217,4 +217,35 @@ describe("TableComponent pagination hideOnSinglePage", () => {
 
     expect(onChange).toHaveBeenLastCalledWith(1);
   });
+
+  // The page only clamps to the page count when page persistence is on (useClampedPage).
+  it("emits onChange when the page clamps while controls are hidden", () => {
+    const onChange = jest.fn();
+    const persistence = { storageKey: "hide-on-single-page-clamp" };
+
+    const { rerender } = render(
+      <TableComponent
+        headers={{ name: "Name", city: "City" }}
+        data={rows}
+        pagination={{ pageSize: 2, hideOnSinglePage: true, onChange }}
+        persistence={persistence}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(onChange).toHaveBeenLastCalledWith(3);
+
+    rerender(
+      <TableComponent
+        headers={{ name: "Name", city: "City" }}
+        data={rows.slice(0, 2)}
+        pagination={{ pageSize: 2, hideOnSinglePage: true, onChange }}
+        persistence={persistence}
+      />
+    );
+
+    expect(getWrapper()).toBeNull();
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    localStorage.clear();
+  });
 });
