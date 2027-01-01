@@ -11,7 +11,12 @@ const PaginationComponent = ({
   currentPage,
   onPageChange,
   paginationLocation = "center",
+  hideOnSinglePage = false,
 }: PaginationComponentProps) => {
+  if (hideOnSinglePage && totalPages <= 1) {
+    return null;
+  }
+
   const wide = getVisiblePageWindow(currentPage, totalPages, WIDE_WINDOW_SIZE);
   const narrow = getVisiblePageWindow(currentPage, totalPages, NARROW_WINDOW_SIZE);
 

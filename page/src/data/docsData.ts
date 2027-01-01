@@ -56,6 +56,12 @@ export const paginationProps: PropDocRow[] = [
     defaultValue: "\"center\"",
     description: "Controls alignment of pagination controls.",
   },
+  {
+    prop: "hideOnSinglePage",
+    type: "boolean",
+    defaultValue: "false",
+    description: "Renders nothing when totalPages is 1 or less.",
+  },
 ];
 
 export const searchProps: PropDocRow[] = [

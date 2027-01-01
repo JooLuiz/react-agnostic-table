@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Responsive docs page (`#/docs/responsive`).
 - `persistence` prop on `TableComponent`: opt-in persistence of page, sorting, search and filters in `localStorage` / `sessionStorage` (`storageKey`, `sources`, `features`, `syncOnChange`); external modes are never persisted.
 - Persistence docs page (`#/docs/persistence`).
+- `hideOnSinglePage` option on `PaginationComponent` and `TableComponent` (`pagination.hideOnSinglePage`, default `false`): hides the pagination controls when there is only one page.
 
 ## [1.1.1] - 2026-April-03
 

@@ -151,6 +151,7 @@ export function ExampleTable() {
 | pageSize    | `number`                        | `10`    | Number of rows per page.                                |
 | totalPages  | `number`                        |         | Optional total pages value.                             |
 | location    | `"right" \| "left" \| "center"` |         | Pagination alignment.                                   |
+| hideOnSinglePage | `boolean`                  | `false` | Hides the pagination controls when there is only one page (or none). |
 | onChange    | `(page: number) => void`        |         | Triggered whenever page changes.                        |
 
 ### `sorting` config (`TableSortingConfig`)
@@ -259,7 +260,7 @@ Caveats:
 This library exports:
 
 - Default export: `TableComponent`
-- Named export: `PaginationComponent`
+- Named export: `PaginationComponent` (accepts `hideOnSinglePage?: boolean`, default `false`, to render nothing when `totalPages <= 1`)
 - Named export: `SearchComponent`
 - Named export: `FilterComponent`
 

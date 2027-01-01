@@ -36,6 +36,7 @@ const TableComponent = ({
     pageSize = 10,
     currentPage: paramCurrentPage = 1,
     location: paginationLocation,
+    hideOnSinglePage = false,
     isExternal: isExternalPagination = false,
     onChange: onPaginationChange,
   } = pagination;
@@ -282,6 +283,7 @@ const TableComponent = ({
             currentPage={displayedPage ?? 0}
             totalPages={totalPages}
             paginationLocation={paginationLocation}
+            hideOnSinglePage={hideOnSinglePage}
             onPageChange={setCurrentPage}
           />
         )
