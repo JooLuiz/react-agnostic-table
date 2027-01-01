@@ -136,4 +136,18 @@ describe("PaginationComponent hideOnSinglePage", () => {
 
     expect(screen.getByRole("button", { name: "Page 2" })).toBeInTheDocument();
   });
+
+  it("renders controls when the current page is out of range", () => {
+    render(
+      <PaginationComponent
+        currentPage={3}
+        totalPages={1}
+        onPageChange={jest.fn()}
+        hideOnSinglePage
+      />
+    );
+
+    expect(document.querySelector(".pagination-wrapper")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Page 1" })).toBeInTheDocument();
+  });
 });

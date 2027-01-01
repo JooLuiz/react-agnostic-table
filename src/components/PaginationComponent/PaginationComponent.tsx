@@ -13,7 +13,8 @@ const PaginationComponent = ({
   paginationLocation = "center",
   hideOnSinglePage = false,
 }: PaginationComponentProps) => {
-  if (hideOnSinglePage && totalPages <= 1) {
+  // An out-of-range current page keeps the controls visible so the user can navigate back.
+  if (hideOnSinglePage && totalPages <= 1 && currentPage <= 1) {
     return null;
   }
 

@@ -84,6 +84,8 @@ const applyGroupFilter = (group: string) => {
 };
 
 describe("TableComponent pagination hideOnSinglePage", () => {
+  afterEach(() => localStorage.clear());
+
   it("shows controls for a single page by default", () => {
     render(
       <TableComponent
@@ -246,6 +248,29 @@ describe("TableComponent pagination hideOnSinglePage", () => {
 
     expect(getWrapper()).toBeNull();
     expect(onChange).toHaveBeenLastCalledWith(1);
-    localStorage.clear();
+  });
+
+  it("keeps controls visible when data shrinks below the current page without persistence", () => {
+    const { rerender } = render(
+      <TableComponent
+        headers={{ name: "Name", city: "City" }}
+        data={rows}
+        pagination={{ pageSize: 2, hideOnSinglePage: true }}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
+
+    rerender(
+      <TableComponent
+        headers={{ name: "Name", city: "City" }}
+        data={rows.slice(0, 2)}
+        pagination={{ pageSize: 2, hideOnSinglePage: true }}
+      />
+    );
+
+    expect(getWrapper()).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Page 1" }));
+    expect(screen.getByText("Name 1")).toBeInTheDocument();
   });
 });

@@ -60,7 +60,7 @@ export const paginationProps: PropDocRow[] = [
     prop: "hideOnSinglePage",
     type: "boolean",
     defaultValue: "false",
-    description: "Renders nothing when totalPages is 1 or less.",
+    description: "Renders nothing when totalPages and currentPage are both 1 or less.",
   },
 ];
 
