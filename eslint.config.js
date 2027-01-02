@@ -55,6 +55,10 @@ module.exports = [
     ignorePatterns: [
       "dist/",
       "node_modules/",
+      "coverage/",
+      "visual-results/",
+      "playwright-report/",
+      "test-results/",
       ".eslintrc.js",
       "eslint.config.js",
       "rollup.config.js",

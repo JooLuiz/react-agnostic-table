@@ -2,6 +2,8 @@
   display: flex;
   justify-content: start;
   padding-top: 16px;
+  container-type: inline-size;
+  container-name: rat-pagination;
 }
 
 .paginationWrapperAlignedCenter {
@@ -72,4 +74,16 @@
 .paginationButtonCurrentPage:hover {
   background: var(--table-header-bg);
   color: var(--table-header-text);
+}
+
+@container rat-pagination (max-width: 640px) {
+  .paginationButtonPages[data-narrow-hidden="true"] {
+    display: none;
+  }
+
+  .paginationButton,
+  .paginationButtonPages {
+    width: 32px;
+    height: 32px;
+  }
 }

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [1.1.2] - 2026-December-30
+
+### Fixed
+
+- Wide tables now scroll horizontally inside the table wrapper instead of clipping columns; the wrapper is a focusable, labelled region.
+- Top controls (search, filter, export) stack and pagination shows 3 page buttons when the table's content width (inside its padding) is 640px or less (CSS container queries).
+
+### Added
+
+- Playwright visual test suite (`npm run test:visual`) at 360, 768 and 1280px, run in CI by a new `visual` job.
+- Responsive docs page (`#/docs/responsive`).
+- `persistence` prop on `TableComponent`: opt-in persistence of page, sorting, search and filters in `localStorage` / `sessionStorage` (`storageKey`, `sources`, `features`, `syncOnChange`); external modes are never persisted.
+- Persistence docs page (`#/docs/persistence`).
+- `hideOnSinglePage` option on `PaginationComponent` and `TableComponent` (`pagination.hideOnSinglePage`, default `false`): hides the pagination controls when there is only one page.
+
 ## [1.1.1] - 2026-April-03
 
 ### Fixed

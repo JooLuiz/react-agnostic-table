@@ -3,4 +3,5 @@ interface PaginationComponentProps {
   totalPages: number;
   onPageChange(newPage: number): void;
   paginationLocation?: Locations;
+  hideOnSinglePage?: boolean;
 }
