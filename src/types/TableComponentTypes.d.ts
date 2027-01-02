@@ -4,6 +4,7 @@ interface TablePaginationConfig {
   pageSize?: number;
   totalPages?: number;
   location?: Locations;
+  hideOnSinglePage?: boolean;
   onChange?: (page: number) => void;
 }
 

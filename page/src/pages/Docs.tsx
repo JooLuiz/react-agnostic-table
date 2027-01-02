@@ -20,6 +20,12 @@ const paginationConfigProps: PropDocRow[] = [
     type: "\"left\" | \"center\" | \"right\"",
     description: "Pagination controls alignment.",
   },
+  {
+    prop: "hideOnSinglePage",
+    type: "boolean",
+    defaultValue: "false",
+    description: "Hides pagination controls when there is only one page.",
+  },
   { prop: "onChange", type: "(page: number) => void", description: "Called when page changes." },
 ];
 

@@ -69,3 +69,85 @@ describe("PaginationComponent base rendering", () => {
     expect(nonActivePage).not.toHaveAttribute("aria-current");
   });
 });
+
+describe("PaginationComponent hideOnSinglePage", () => {
+  it("renders nothing for a single page when enabled", () => {
+    const { container } = render(
+      <PaginationComponent
+        currentPage={1}
+        totalPages={1}
+        onPageChange={jest.fn()}
+        hideOnSinglePage
+      />
+    );
+
+    expect(container.firstChild).toBeNull();
+    expect(document.querySelector(".pagination-wrapper")).not.toBeInTheDocument();
+  });
+
+  it("renders nothing for zero pages when enabled", () => {
+    const { container } = render(
+      <PaginationComponent
+        currentPage={0}
+        totalPages={0}
+        onPageChange={jest.fn()}
+        hideOnSinglePage
+      />
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("renders controls for a single page without the flag", () => {
+    render(
+      <PaginationComponent
+        currentPage={1}
+        totalPages={1}
+        onPageChange={jest.fn()}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "First Page" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Page 1" })).toBeInTheDocument();
+  });
+
+  it("renders controls for a single page when the flag is false", () => {
+    render(
+      <PaginationComponent
+        currentPage={1}
+        totalPages={1}
+        onPageChange={jest.fn()}
+        hideOnSinglePage={false}
+      />
+    );
+
+    expect(document.querySelector(".pagination-wrapper")).toBeInTheDocument();
+  });
+
+  it("renders controls for two pages when enabled", () => {
+    render(
+      <PaginationComponent
+        currentPage={1}
+        totalPages={2}
+        onPageChange={jest.fn()}
+        hideOnSinglePage
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Page 2" })).toBeInTheDocument();
+  });
+
+  it("renders controls when the current page is out of range", () => {
+    render(
+      <PaginationComponent
+        currentPage={3}
+        totalPages={1}
+        onPageChange={jest.fn()}
+        hideOnSinglePage
+      />
+    );
+
+    expect(document.querySelector(".pagination-wrapper")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Page 1" })).toBeInTheDocument();
+  });
+});

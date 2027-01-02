@@ -11,7 +11,13 @@ const PaginationComponent = ({
   currentPage,
   onPageChange,
   paginationLocation = "center",
+  hideOnSinglePage = false,
 }: PaginationComponentProps) => {
+  // An out-of-range current page keeps the controls visible so the user can navigate back.
+  if (hideOnSinglePage && totalPages <= 1 && currentPage <= 1) {
+    return null;
+  }
+
   const wide = getVisiblePageWindow(currentPage, totalPages, WIDE_WINDOW_SIZE);
   const narrow = getVisiblePageWindow(currentPage, totalPages, NARROW_WINDOW_SIZE);
 

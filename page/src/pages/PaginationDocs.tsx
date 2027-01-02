@@ -7,16 +7,18 @@ import { paginationProps } from "../data/docsData";
 
 const PaginationDocsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(12);
+  const [hideOnSinglePage, setHideOnSinglePage] = useState(false);
   const [paginationLocation, setPaginationLocation] = useState<"left" | "center" | "right">("center");
 
   const paginationCode = useMemo(() => {
     return `<PaginationComponent
   currentPage={${currentPage}}
-  totalPages={12}
-  paginationLocation="${paginationLocation}"
+  totalPages={${totalPages}}
+  paginationLocation="${paginationLocation}"${hideOnSinglePage ? "\n  hideOnSinglePage" : ""}
   onPageChange={(page) => setCurrentPage(page)}
 />`;
-  }, [currentPage, paginationLocation]);
+  }, [currentPage, hideOnSinglePage, paginationLocation, totalPages]);
 
   return (
     <div className="page-content">
@@ -27,7 +29,7 @@ const PaginationDocsPage = () => {
 
       <PlaygroundPanel
         title="Pagination playground"
-        description="Switch between code and rendered controls while changing alignment and active page."
+        description="Switch between code and rendered controls while changing alignment, total pages, active page and single-page hiding."
         code={paginationCode}
         controls={
           <div className="control-grid">
@@ -36,10 +38,26 @@ const PaginationDocsPage = () => {
               <input
                 type="number"
                 min={1}
-                max={12}
+                max={totalPages}
                 value={currentPage}
-                onChange={(event) => setCurrentPage(Math.max(1, Math.min(12, Number(event.target.value) || 1)))}
+                onChange={(event) =>
+                  setCurrentPage(Math.max(1, Math.min(totalPages, Number(event.target.value) || 1)))
+                }
               />
+            </label>
+            <label>
+              Total pages
+              <select
+                value={totalPages}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  setTotalPages(value);
+                  setCurrentPage((page) => Math.min(page, value));
+                }}
+              >
+                <option value={1}>1</option>
+                <option value={12}>12</option>
+              </select>
             </label>
             <label>
               Alignment
@@ -52,13 +70,22 @@ const PaginationDocsPage = () => {
                 <option value="right">right</option>
               </select>
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={hideOnSinglePage}
+                onChange={() => setHideOnSinglePage((value) => !value)}
+              />
+              Hide on single page
+            </label>
           </div>
         }
       >
         <PaginationComponent
           currentPage={currentPage}
-          totalPages={12}
+          totalPages={totalPages}
           paginationLocation={paginationLocation}
+          hideOnSinglePage={hideOnSinglePage}
           onPageChange={setCurrentPage}
         />
       </PlaygroundPanel>
